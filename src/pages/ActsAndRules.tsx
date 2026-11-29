@@ -16,7 +16,9 @@ import {
   BookOpen,
   Filter,
   Calendar,
-  ArrowUpDown
+  ArrowUpDown,
+  Info,
+  ShieldCheck
 } from 'lucide-react';
 
 interface DocumentItem {
@@ -25,20 +27,47 @@ interface DocumentItem {
   subtitle: string;
   href: string;
   fallbackHref: string;
-  category: 'Act' | 'Rule' | 'Policy';
+  category: 'Act' | 'Rule' | 'Policy' | "Dos and Dont’s" | 'Information';
   year: string;
   yearValue: number;
   size: string;
+  fileType?: 'PDF' | 'DOCX';
   isNew?: boolean;
 }
 
 export default function ActsAndRules() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<'All' | 'Act' | 'Rule' | 'Policy'>('All');
+  const [selectedCategory, setSelectedCategory] = useState<'All' | 'Act' | 'Rule' | 'Policy' | "Dos and Dont’s" | 'Information'>('All');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
 
   // Documents arranged year-wise (Newest first by default)
   const documents: DocumentItem[] = [
+    {
+      id: "dos-and-donts",
+      title: "Do's and Don'ts for Protected Monuments and Sites",
+      subtitle: "Visitor code of conduct, permissible activities, and prohibited actions to preserve the integrity of Centrally Protected Monuments and Archaeological Sites.",
+      href: "/29NOV26/Do's and Dont's For Protected Monuments and Sites.docx",
+      fallbackHref: "/29NOV26/Do's and Dont's For Protected Monuments and Sites.docx",
+      category: "Dos and Dont’s",
+      year: "2026",
+      yearValue: 2026,
+      size: "10 KB",
+      fileType: "DOCX",
+      isNew: true
+    },
+    {
+      id: "information-odia",
+      title: "Information on Management of Centrally Protected Monuments (In Odia Language)",
+      subtitle: "Public information booklet in Odia detailing management, conservation, and regulatory guidelines for Centrally Protected Monuments.",
+      href: "/29NOV26/Information On Mangement of Centrally Protected Monuments(In Odia Language).pdf",
+      fallbackHref: "/29NOV26/Information On Mangement of Centrally Protected Monuments(In Odia Language).pdf",
+      category: "Information",
+      year: "2026",
+      yearValue: 2026,
+      size: "158 KB",
+      fileType: "PDF",
+      isNew: true
+    },
     {
       id: "photography-policy-2017-2018",
       title: "Photography Policy 2017 & 2018 (Gazette of India)",
@@ -66,12 +95,12 @@ export default function ActsAndRules() {
       id: "guide-policy-2014",
       title: "Guide Policy 2014",
       subtitle: "Comprehensive policy guidelines for engagement, licensing, authorization, and code of conduct for tourist/monument guides at Centrally Protected Monuments.",
-      href: "/new update/Review_26thOct/Guide policy 2014.pdf",
+      href: "/act-and-rules/guide-policy-2014.pdf",
       fallbackHref: "/act-and-rules/guide-policy-2014.pdf",
       category: "Policy",
       year: "2014",
       yearValue: 2014,
-      size: "6.3 MB",
+      size: "395 KB",
       isNew: true
     },
     {
@@ -83,7 +112,7 @@ export default function ActsAndRules() {
       category: "Rule",
       year: "2011",
       yearValue: 2011,
-      size: "5.1 MB"
+      size: "1.0 MB"
     },
     {
       id: "amasr-act-2010",
@@ -218,6 +247,16 @@ export default function ActsAndRules() {
           bg: 'bg-emerald-50 text-emerald-800 border-emerald-200',
           icon: <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
         };
+      case 'Dos and Dont’s':
+        return {
+          bg: 'bg-rose-50 text-rose-800 border-rose-200',
+          icon: <ShieldCheck className="w-3.5 h-3.5 text-rose-700" />
+        };
+      case 'Information':
+        return {
+          bg: 'bg-sky-50 text-sky-800 border-sky-200',
+          icon: <Info className="w-3.5 h-3.5 text-sky-700" />
+        };
     }
   };
 
@@ -312,7 +351,7 @@ export default function ActsAndRules() {
             >
               <Calendar className="w-3.5 h-3.5 text-[var(--color-saffron)]" />
               <span>
-                {sortOrder === 'desc' ? 'Year: 2018 → 1904 (Newest First)' : 'Year: 1904 → 2018 (Oldest First)'}
+                {sortOrder === 'desc' ? 'Year: 2026 → 1904 (Newest First)' : 'Year: 1904 → 2026 (Oldest First)'}
               </span>
               <ArrowUpDown className="w-3.5 h-3.5 text-stone-400" />
             </button>
@@ -324,7 +363,7 @@ export default function ActsAndRules() {
               <Filter className="w-3.5 h-3.5" />
               Category:
             </span>
-            {(['All', 'Act', 'Rule', 'Policy'] as const).map((cat) => {
+            {(['All', 'Act', 'Rule', 'Policy', 'Dos and Dont’s', 'Information'] as const).map((cat) => {
               const isActive = selectedCategory === cat;
               const count = cat === 'All' 
                 ? documents.length 
@@ -340,7 +379,7 @@ export default function ActsAndRules() {
                       : 'bg-white/80 hover:bg-white text-[var(--color-dark-stone)] border border-stone-200/80'
                   }`}
                 >
-                  {cat === 'All' ? 'All Documents' : cat === 'Policy' ? 'Policies & Guidelines' : `${cat}s`} ({count})
+                  {cat === 'All' ? 'All Documents' : cat === 'Policy' ? 'Policies & Guidelines' : (cat === 'Act' || cat === 'Rule') ? `${cat}s` : cat} ({count})
                 </button>
               );
             })}
@@ -404,7 +443,7 @@ export default function ActsAndRules() {
                             </span>
 
                             <span className="text-[10px] font-medium text-stone-500">
-                              PDF • {doc.size}
+                              {doc.fileType || 'PDF'} • {doc.size}
                             </span>
 
                             {doc.isNew && (
@@ -429,16 +468,17 @@ export default function ActsAndRules() {
 
                       {/* Action Buttons */}
                       <div className="flex items-center gap-2 sm:self-center shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-stone-200/50">
-                        {/* View in New Tab */}
+                        {/* View / Download Primary Button */}
                         <a
                           href={encodeURI(doc.href)}
                           target="_blank"
                           rel="noopener noreferrer"
+                          download={doc.fileType === 'DOCX' ? true : undefined}
                           className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[var(--color-indigo)] via-[#8C3310] to-[var(--color-saffron)] text-white text-xs font-bold shadow-xs hover:shadow-md hover:brightness-105 active:scale-98 transition-all"
-                          aria-label={`Read ${doc.title} in new tab`}
+                          aria-label={`${doc.fileType === 'DOCX' ? 'Download' : 'Read'} ${doc.title}`}
                         >
-                          <span>View PDF</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>{doc.fileType === 'DOCX' ? 'Download DOCX' : 'View PDF'}</span>
+                          {doc.fileType === 'DOCX' ? <Download className="w-3.5 h-3.5" /> : <ExternalLink className="w-3.5 h-3.5" />}
                         </a>
 
                         {/* Direct Download */}
@@ -446,7 +486,7 @@ export default function ActsAndRules() {
                           href={encodeURI(doc.fallbackHref || doc.href)}
                           download
                           className="inline-flex items-center justify-center p-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-300 text-stone-700 hover:text-[var(--color-saffron)] shadow-xs transition-colors"
-                          aria-label={`Download ${doc.title} PDF`}
+                          aria-label={`Download ${doc.title}`}
                           title={`Download ${doc.title}`}
                         >
                           <Download className="w-4 h-4" />
